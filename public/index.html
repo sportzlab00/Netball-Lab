@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Netball Lab Session Plans</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Netball Lab">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's clipboard — quick, sure, readable courtside under bright lights.
+   IDEA: The Netball Lab Academy kit bag: black dress, hot-pink bibs, a laminated plan card per session.
+   PICTURE: the working library itself — program tabs, filters and plan cards, pink on black.
+   COLOUR and TYPE: brand black #111 + hot pink #ff1493, white/near-black reading surface; Exo 2 italic (fast, like the logo) + Inter.
+   LAYOUT: black brand band with logo and search, program tabs, filters, card grid; a plan opens as a full sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f5,#0c0c0c);--card:light-dark(#fff,#181818);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#625a5f,#aaa2a7);--line:light-dark(#e4dde1,#2a2a2a);--pink:#ff1493;--pink-ink:light-dark(#c2006b,#ff6bbd);--blk:#111;--danger:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Exo 2",Inter,sans-serif;font-style:italic;font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.top{background:var(--blk);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-120px;height:200px;border-radius:50%;border-top:4px solid var(--pink);opacity:.35;pointer-events:none}
+.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;max-width:1240px;margin:0 auto;position:relative}
+.logo{display:flex;align-items:center;gap:14px}
+.brand img{height:104px;width:auto;display:block}
+.brand .name{font:800 italic 24px "Exo 2",Inter,sans-serif;line-height:1.05}
+.brand .name em{color:var(--pink);font-style:italic}
+.brand .sub{font-size:14px;color:#d6cfd3;margin-top:4px}
+.search{flex:1 1 260px;max-width:420px;position:relative}
+.search input{width:100%;height:46px;border-radius:12px;border:1px solid #333;background:#1d1d1d;color:#fff;padding:0 14px 0 40px;font-size:16px}
+.search svg{position:absolute;left:13px;top:14px}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:1240px;margin:12px auto 0;scrollbar-width:none;position:relative}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:transparent;color:#d6cfd3;padding:12px 16px 14px;border-radius:12px 12px 0 0;font:800 italic 18px "Exo 2",Inter,sans-serif;min-height:48px;display:flex;align-items:center;gap:8px}
+.tab .n{font:600 12px Inter;background:#2a2a2a;color:#d6cfd3;border-radius:99px;padding:1px 8px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab[aria-selected=true] .n{background:var(--pink);color:#111}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.bar h1{font-size:clamp(30px,5vw,44px)}
+.lead{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px 18px;margin:18px 0 22px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg .lbl{font-size:13px;color:var(--mute);margin-right:4px;font-weight:600}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:40px;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--blk);border-color:var(--blk);color:var(--pink)}
+.btn{border:0;border-radius:12px;min-height:46px;padding:0 18px;font-weight:700;background:var(--pink);color:#111;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.warn{background:transparent;border:1px solid var(--danger);color:var(--danger)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:10px;position:relative;width:100%;cursor:pointer}
+.card:hover{border-color:var(--pink)}
+.card h3{font-size:21px;padding-right:34px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;border-radius:8px;padding:3px 9px;background:light-dark(#f3edf0,#242424);white-space:nowrap}
+.tag.k{background:var(--blk);color:var(--pink)}
+.card p{margin:0;color:var(--mute);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-top:auto;white-space:nowrap;flex-wrap:wrap}
+.star{position:absolute;top:12px;right:10px;width:40px;height:40px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--mute)}
+.star[aria-pressed=true]{color:var(--pink)}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:40px 24px;text-align:center;color:var(--mute)}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:8px}
+.note{font-size:14px;color:var(--mute);margin:10px 0}
+/* plan sheet */
+.sheet{max-width:880px;margin:0 auto}
+.back{margin-bottom:16px}
+.hero{background:var(--blk);color:#fff;border-radius:20px;padding:clamp(20px,4vw,34px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:14px solid var(--pink);opacity:.22}
+.hero h1{font-size:clamp(28px,5vw,42px);margin:10px 0 12px;max-width:22ch}
+.hero p{color:#ddd5da;margin:0;max-width:62ch}
+.hero .tag{background:#262626;color:#fff}.hero .tag.k{background:var(--pink);color:#111}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;position:relative}
+.fact{background:#1d1d1d;border-radius:12px;padding:10px 14px}
+.fact b{display:block;font:800 italic 22px "Exo 2",Inter,sans-serif;color:var(--pink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact span{font-size:13px;color:#bdb5ba}
+.sec{margin-top:28px}
+.sec>h2{font-size:24px;margin-bottom:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.equip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:4px 14px}
+.equip label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.equip input{width:22px;height:22px;accent-color:#d6007a}
+.equip input:checked+span{text-decoration:line-through;color:var(--mute)}
+.run{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.act{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.when{font:800 italic 22px "Exo 2",Inter,sans-serif;line-height:1;white-space:nowrap}
+.when small{display:block;font:500 13px Inter;color:var(--mute);margin-top:6px}
+.phase{font-size:13px;font-weight:700;color:var(--pink-ink)}
+.act h3{font-size:20px;margin:2px 0 8px}
+.act dl{margin:0;display:grid;gap:8px}
+.act dt{font-size:13px;font-weight:700;color:var(--mute)}
+.act dd{margin:0;white-space:pre-line}
+.act ul{margin:0;padding-left:20px}
+.adj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.adj div{border-radius:10px;padding:8px 12px;background:light-dark(#f6f1f3,#202020);font-size:15px}
+.adj b{display:block;font-size:13px}
+.safety{border-left:5px solid var(--pink);white-space:pre-line}
+.owner{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+/* editor */
+.ed{max-width:880px;margin:0 auto}
+.ed h1{font-size:34px;margin-bottom:6px}
+.fs{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+.fs .full{grid-column:1/-1}
+.f label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:46px}
+.f textarea{min-height:84px;resize:vertical}
+.f .hint{font-size:13px;color:var(--mute);margin-top:4px}
+.actE{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;background:light-dark(#fcfafb,#141414)}
+.actE .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.actE .hd h3{font-size:18px}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:14px 0;margin-top:20px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-size:14px;color:var(--danger)}
+.imp{background:var(--blk);color:#fff;border-radius:18px;padding:clamp(18px,3vw,26px);margin-top:18px}
+.imp h2{font-size:24px;color:#fff}.imp p{color:#d6cfd3;margin:6px 0 14px;font-size:15px}
+.imp textarea{width:100%;min-height:150px;border-radius:12px;border:1px solid #333;background:#1d1d1d;color:#fff;padding:12px;font-size:16px;resize:vertical}
+.imp .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.imp .file{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:1px dashed #555;border-radius:12px;cursor:pointer;color:#fff;font-weight:600;position:relative}
+.imp .file input{position:absolute;opacity:0;width:1px;height:1px}
+.imp .st{font-size:14px;color:var(--pink)}.imp .st.err{color:#ff8a80}
+.imp .btn.ghost{color:#fff;border-color:#444}
+.done{background:light-dark(#ffeaf5,#2a0a1b);border:1px solid var(--pink);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:15px}
+.dlg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(30px + env(safe-area-inset-bottom));display:flex;justify-content:flex-end}
+.dlg>div,.dlg>form{background:var(--card);border-radius:18px;padding:22px;max-width:400px;width:100%}
+.dlg h3{font-size:22px;margin-bottom:8px}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.sh{font-size:24px;margin-bottom:12px}
+.addath{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.addath input{flex:1 1 220px;max-width:360px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;min-height:46px;font-size:16px}
+.ath{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:14px}
+.ath h3{flex:1;padding:0}.ath p,.ath .meta{flex-basis:100%}
+.av{width:48px;height:48px;border-radius:50%;background:var(--blk);color:var(--pink);display:grid;place-items:center;font:800 italic 22px "Exo 2",Inter,sans-serif;border:2px solid var(--pink)}
+.log{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer}
+.log:hover{border-color:var(--pink)}
+.log h3{font-size:19px;margin:2px 0 4px}.log p{margin:0;color:var(--mute);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
+.rec{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-left:5px solid var(--pink)}
+.rec b{display:block;font:800 italic 20px "Exo 2",Inter,sans-serif}.rec span{color:var(--mute);font-size:15px}.rec p{margin:8px 0 0;white-space:pre-line}
+.indv{border:1px solid var(--pink);border-radius:14px;padding:14px 16px;background:light-dark(#fff5fa,#1c0f16)}
+.indv .disp{font-size:18px}
+.chk{display:flex!important;align-items:center;gap:10px;min-height:44px;cursor:pointer}.chk input{width:22px;height:22px;min-height:0!important;accent-color:#d6007a}
+[hidden]{display:none!important}
+@media(max-width:600px){.brand img{height:64px}.brand .name{font-size:19px}.brand .sub{font-size:13px}.tab{font-size:16px;padding:10px 12px 12px}.facts{gap:6px}.fact{padding:8px 10px}.fact b{font-size:16px;white-space:normal;overflow-wrap:anywhere}@media(max-width:430px){.tab .lg{display:none}}.act{grid-template-columns:minmax(0,1fr);gap:6px}.when{display:flex;gap:10px;align-items:baseline}.when small{margin:0}.adj,.fs{grid-template-columns:minmax(0,1fr)}.log{grid-template-columns:minmax(0,1fr) auto}.log .when{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s,transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo"><img src="logo.png" alt="The Netball Lab Academy"><div><div class="name">The Netball <em>Lab</em></div><div class="sub">Coach session plans</div></div></div>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a0979c" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search all plans, e.g. footwork, 60 min" aria-label="Search all plans"></div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Programs"></nav>
+</header>
+<main id="app"></main>
+<footer class="foot"><button class="btn ghost" id="admBtn">Admin login</button></footer>
+<div class="dlg" id="lg" hidden><form role="dialog" aria-modal="true" aria-labelledby="lgT" id="lgF"><h3 id="lgT">Admin login</h3><p class="note">Admins can add, edit and delete plans and athletes.</p><div class="f"><label for="lgPw">Password</label><input id="lgPw" type="password" autocomplete="current-password"></div><p class="msg" id="lgMsg" role="status"></p><div class="row"><button type="button" class="btn ghost" id="lgNo">Cancel</button><button class="btn" type="submit">Log in</button></div></form></div>
+<div class="dlg" id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT">Delete this plan?</h3><p class="note" id="dlgB">Coaches will no longer see it. This can't be undone.</p><div class="row"><button class="btn ghost" id="dlgNo">Cancel</button><button class="btn warn" id="dlgYes">Delete plan</button></div></div></div>
+<script>
+{
+const PROGS=[["junior","Junior Sessions"],["senior","Senior Sessions"],["academy","Academy"]];
+const LEADS={junior:"Fun, skill-first sessions for Mini Labs (6–9) and Big Labs (10–15).",senior:"Open-age sessions: sharper skills, set plays and match fitness.",academy:"Academy squad sessions, plus one-on-one Individuals sessions tracked for each athlete."};
+const IND="Individuals";
+const BANDS={junior:["Mini Labs (6–9)","Big Labs (10–15)"],senior:["Open Age"],academy:["Junior Academy",IND,"Performance squad"]};
+const ALLB=[...BANDS.junior,...BANDS.senior,...BANDS.academy];
+const TYPES=["Training","Academy"];
+const FIX={"NetSetGO (5–10)":"Mini Labs (6–9)","Under 11s":"Big Labs (10–15)","Under 13s":"Big Labs (10–15)","Under 15s":"Open Age","Under 17s":"Open Age","Opens":"Open Age","Senior Academy":IND,"Clinic":"Academy","Tournament":"Training"};
+const fmtDate=d=>{if(!d)return"";const x=new Date(d+"T00:00");return isNaN(x)?String(d):x.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const PHASES=["Warm-up","Skill drill","Game play","Cool-down"];
+const progName=id=>(PROGS.find(s=>s[0]===id)||[,id])[1];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const app=document.getElementById("app"),tabsEl=document.getElementById("tabs"),qEl=document.getElementById("q");
+let plans=[],athletes=[],status="loading",db,canEdit=false,editAth=false;
+const athName=id=>(athletes.find(a=>a.id===id)||{}).name||"";
+function athStats(id){const ps=plans.filter(p=>p.athlete===id),done=ps.filter(p=>p.done);
+  return{ps,done,last:done.map(p=>p.date).filter(Boolean).sort().pop(),next:ps.filter(p=>!p.done).map(p=>p.date).filter(Boolean).sort()[0]}}
+let prog=ls.get("nl.prog","junior"),band="All",type="All",starOnly=false,draft=null;
+if(!BANDS[prog])prog="junior";
+
+let favs=new Set(ls.get("nl.favs",[]));
+const STAR='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+const STARO='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+
+function route(){const h=location.hash.slice(1);
+  if(h.startsWith("p-"))return{v:"plan",id:h.slice(2)};
+  if(h==="new")return{v:"edit"};
+  if(h.startsWith("edit-"))return{v:"edit",id:h.slice(5)};
+  if(h.startsWith("a-")){prog="academy";band=IND;return{v:"athlete",id:h.slice(2)}}
+  if(PROGS.some(s=>s[0]===h)){if(prog!==h){band="All"}prog=h;ls.set("nl.prog",h)}
+  return{v:"list"}}
+
+function renderTabs(){tabsEl.innerHTML=PROGS.map(([id,n])=>{const c=plans.filter(p=>p.prog===id).length;
+  return`<button class="tab" role="tab" data-s="${id}" aria-selected="${id===prog&&!qEl.value}">${esc(n).replace(" Sessions","<span class=\"lg\"> Sessions</span>")}<span class="n">${c}</span></button>`}).join("")}
+
+function matches(p,q){const t=[p.title,p.overview,p.band,p.type,p.focus,athName(p.athlete),p.duration+" min",progName(p.prog),(p.equipment||[]).join(" "),...(p.activities||[]).map(a=>a.name+" "+a.run)].join(" ").toLowerCase();
+  return q.split(/\s+/).filter(Boolean).every(w=>t.includes(w))}
+
+function cardHTML(p){const f=favs.has(p.id),eq=(p.equipment||[]).length;
+  return`<div class="card" role="link" tabindex="0" data-open="${esc(p.id)}">
+  <button class="star" data-fav="${esc(p.id)}" aria-pressed="${f}" aria-label="${f?"Remove from":"Add to"} starred">${f?STAR:STARO}</button>
+  <div class="tags"><span class="tag k">${esc(p.band)}</span>${p.focus?`<span class="tag">${esc(p.focus)}</span>`:""}${athName(p.athlete)?`<span class="tag">${esc(athName(p.athlete))}</span>`:""}${qEl.value?`<span class="tag">${esc(progName(p.prog))}</span>`:""}</div>
+  <h3>${esc(p.title)}</h3><p>${esc(p.overview)}</p>
+  <div class="meta"><span>${esc(p.duration)} min</span><span>${esc(p.group||"Any group size")}</span><span>${eq?eq+" equipment items":"No equipment"}</span></div></div>`}
+
+function renderList(){const q=qEl.value.trim().toLowerCase();
+  let list=q?plans.filter(p=>matches(p,q)):plans.filter(p=>p.prog===prog);
+  const bands=q?ALLB:BANDS[prog];if(!bands.includes(band))band="All";
+  if(band!=="All")list=list.filter(p=>p.band===band);
+  if(starOnly)list=list.filter(p=>favs.has(p.id));
+  list.sort((a,b)=>ALLB.indexOf(a.band)-ALLB.indexOf(b.band)||String(a.title).localeCompare(b.title));
+  const seg=(lbl,key,opts,cur)=>`<div class="seg" role="group" aria-label="${lbl}"><span class="lbl">${lbl}</span>${["All",...opts].map(o=>`<button class="chip" data-${key}="${esc(o)}" aria-pressed="${o===cur}">${esc(o)}</button>`).join("")}</div>`;
+  const title=q?`Results for “${esc(qEl.value.trim())}”`:esc(progName(prog));
+  let body;
+  if(status==="loading")body=`<p class="note">Loading plans…</p>`;
+  else if(status==="offline"&&!plans.length)body=`<div class="empty"><h3>Can't reach the plan library</h3>Check your connection and open the app again. </div>`;
+  else if(!list.length){const where=[band!=="All"?band:"",type!=="All"?type:""].filter(Boolean).join(" · ");
+    body=`<div class="empty"><h3>${q?"No plans match that search":starOnly?"No starred plans here yet":`No ${esc(progName(prog))} plans${where?" for "+esc(where):""} yet`}</h3>${q||starOnly?"Try another word or clear the filters.":canEdit?"Add the first one and it will appear for every coach straight away.":"Plans are on the way. Check back soon."}${canEdit&&!q&&!starOnly?`<div style="margin-top:16px"><a class="btn" href="#new">+ Add a plan</a></div>`:""}</div>`}
+  else body=`<div class="grid">${list.map(cardHTML).join("")}</div>`;
+  const indiv=!q&&prog==="academy"&&band===IND;
+  if(indiv&&status!=="loading"){const ath=[...athletes].sort((a,b)=>String(a.name).localeCompare(b.name));
+    const loose=list.filter(p=>!athName(p.athlete));
+    body=`<section><h2 class="sh">Athletes</h2>
+    ${canEdit?`<form class="addath" id="addAth"><input id="athNew" placeholder="Athlete's name" aria-label="New athlete's name" autocomplete="off"><button class="btn" type="submit">+ Add athlete</button><span class="msg" id="athMsg" role="status"></span></form>`:""}
+    ${ath.length?`<div class="grid">${ath.map(a=>{const s=athStats(a.id);return`<div class="card ath" role="link" tabindex="0" data-ath="${esc(a.id)}"><div class="av" aria-hidden="true">${esc(String(a.name||"?").trim().charAt(0).toUpperCase())}</div><h3>${esc(a.name)}</h3>${a.notes?`<p>${esc(a.notes)}</p>`:""}
+      <div class="meta"><span>${s.done.length} session${s.done.length===1?"":"s"} done</span><span>${s.last?"Last: "+esc(fmtDate(s.last)):"No sessions yet"}</span>${s.ps.length-s.done.length?`<span>${s.ps.length-s.done.length} planned</span>`:""}</div></div>`}).join("")}</div>`
+    :`<div class="empty"><h3>No athletes yet</h3>${canEdit?"Add an athlete's name above, then add their session plans.":"Athletes will appear here once they're added."}</div>`}</section>
+    ${loose.length?`<section class="sec"><h2 class="sh">Plans not linked to an athlete</h2><div class="grid">${loose.map(cardHTML).join("")}</div></section>`:""}`}
+  app.innerHTML=`<div class="bar"><div><h1>${indiv?"Individuals":title}</h1>${q?"":`<p class="lead">${indiv?"Pick an athlete to see their plans and everything you've done with them.":esc(LEADS[prog])}</p>`}</div>${canEdit?`<a class="btn" href="#new">+ New plan</a>`:""}</div>
+  ${status==="stale"?`<p class="note">Showing saved plans. Couldn't check for updates yet.</p>`:""}
+  <div class="filters">${seg("Age group","band",bands,band)}${indiv?"":`<div class="seg"><button class="chip" id="starF" aria-pressed="${starOnly}">★ Starred</button></div>`}</div>${body}`}
+
+function logRow(p){return`<li class="log" role="link" tabindex="0" data-open="${esc(p.id)}"><div class="when">${p.date?esc(fmtDate(p.date).replace(/ \d{4}$/,"")):"No date"}<small>${p.date?esc(p.date.slice(0,4)):""}</small></div>
+  <div><div class="phase">${p.done?"✓ Done":"Planned"}${p.focus?" · "+esc(p.focus):""}</div><h3>${esc(p.title)}</h3>${p.result?`<p>${esc(p.result)}</p>`:p.overview?`<p>${esc(p.overview)}</p>`:""}</div>
+  ${canEdit?`<button class="btn ghost sm" data-done="${esc(p.id)}">${p.done?"Undo":"Mark done"}</button>`:""}</li>`}
+
+function renderAthlete(id){const a=athletes.find(x=>x.id===id);
+  if(!a){app.innerHTML=status==="loading"?`<p class="note">Loading athlete…</p>`:`<div class="empty"><h3>Athlete not found</h3>They may have been removed.<div style="margin-top:16px"><a class="btn" href="#academy">Back to Individuals</a></div></div>`;return}
+  const s=athStats(id),up=s.ps.filter(p=>!p.done).sort((x,y)=>String(x.date||"9").localeCompare(y.date||"9")),hist=s.done.sort((x,y)=>String(y.date||"").localeCompare(x.date||""));
+  app.innerHTML=`<article class="sheet"><a class="btn ghost back" href="#academy">← Individuals</a>
+  <div class="hero"><div class="tags"><span class="tag k">Academy</span><span class="tag">Individuals</span></div>
+  <h1>${esc(a.name)}</h1>${a.notes?`<p>${esc(a.notes)}</p>`:""}
+  <div class="facts"><div class="fact"><b>${s.done.length}</b><span>Sessions done</span></div><div class="fact"><b>${s.last?esc(fmtDate(s.last)):"—"}</b><span>Last session</span></div><div class="fact"><b>${s.next?esc(fmtDate(s.next)):up.length?"No date":"—"}</b><span>Next planned</span></div></div></div>
+  ${canEdit?`<div class="owner" style="margin-top:16px;padding-top:0;border:0"><a class="btn" href="#new" data-newfor="${esc(a.id)}">+ New plan for ${esc(a.name)}</a><button class="btn ghost" id="athEditT">${editAth?"Close":"Edit details"}</button><button class="btn warn" data-delath="${esc(a.id)}">Remove athlete</button></div>
+  ${editAth?`<form class="box fs" id="athEdit" style="margin-top:12px"><div class="f full"><label for="ae-n">Name</label><input id="ae-n" value="${esc(a.name)}"></div><div class="f full"><label for="ae-t">Notes — position, goals, things to work on</label><textarea id="ae-t">${esc(a.notes)}</textarea></div><div class="full" style="display:flex;gap:10px;align-items:center"><button class="btn" type="submit">Save details</button><span class="msg" id="aeMsg" role="status"></span></div></form>`:""}`:""}
+  <section class="sec"><h2>Planned</h2>${up.length?`<ol class="run">${up.map(logRow).join("")}</ol>`:`<div class="box note" style="margin:0">Nothing planned yet.</div>`}</section>
+  <section class="sec"><h2>Session history</h2>${hist.length?`<ol class="run">${hist.map(logRow).join("")}</ol>`:`<div class="box note" style="margin:0">No sessions done yet. Mark a plan as done and it moves here.</div>`}</section>
+  </article>`;window.scrollTo(0,0)}
+
+function renderPlan(id){const p=plans.find(x=>x.id===id);
+  if(!p){app.innerHTML=status==="loading"?`<p class="note">Loading plan…</p>`:`<div class="empty"><h3>Plan not found</h3>It may have been removed.<div style="margin-top:16px"><a class="btn" href="#${prog}">Back to plans</a></div></div>`;return}
+  const ticks=ls.get("nl.eq."+p.id,[]);let t=0;
+  const acts=(p.activities||[]).map(a=>{const start=t;t+=+a.mins||0;
+    const pts=String(a.points||"").split("\n").filter(s=>s.trim());
+    return`<li class="act"><div class="when">${start}′<small>${esc(a.mins)} min</small></div><div><div class="phase">${esc(a.phase)}</div><h3>${esc(a.name)}</h3><dl>
+    ${a.setup?`<div><dt>Set-up</dt><dd>${esc(a.setup)}</dd></div>`:""}${a.run?`<div><dt>How it runs</dt><dd>${esc(a.run)}</dd></div>`:""}
+    ${pts.length?`<div><dt>Coaching points</dt><dd><ul>${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></dd></div>`:""}
+    ${a.easier||a.harder?`<div class="adj">${a.easier?`<div><b>Make it easier</b>${esc(a.easier)}</div>`:""}${a.harder?`<div><b>Make it harder</b>${esc(a.harder)}</div>`:""}</div>`:""}</dl></div></li>`}).join("");
+  const eq=p.equipment||[];
+  const an=athName(p.athlete);
+  app.innerHTML=`<article class="sheet">${an?`<a class="btn ghost back" href="#a-${esc(p.athlete)}">← ${esc(an)}</a>`:`<a class="btn ghost back" href="#${esc(p.prog)}">← ${esc(progName(p.prog))}</a>`}
+  <div class="hero"><div class="tags"><span class="tag k">${esc(progName(p.prog))}</span><span class="tag">${esc(p.band)}</span>${p.focus?`<span class="tag">${esc(p.focus)}</span>`:""}${an?`<span class="tag">${esc(an)}</span>`:""}</div>
+  <h1>${esc(p.title)}</h1><p>${esc(p.overview)}</p>
+  <div class="facts"><div class="fact"><b>${esc(p.duration)} min</b><span>Duration</span></div><div class="fact"><b>${esc(p.group||"Any")}</b><span>Group size</span></div><div class="fact"><b>${(p.activities||[]).length}</b><span>Activities</span></div></div></div>
+  ${p.band===IND?`<section class="sec"><h2>Athlete record</h2><div class="box rec"><div><b>${an?esc(an):"No athlete linked"}</b><span>${p.date?esc(fmtDate(p.date)):"No date set"} · ${p.done?"✓ Done":"Planned"}</span>${p.result?`<p>${esc(p.result)}</p>`:""}</div>${canEdit?`<button class="btn ${p.done?"ghost":""}" data-done="${esc(p.id)}">${p.done?"Mark as not done":"Mark as done"}</button>`:""}</div></section>`:""}
+  <section class="sec"><h2>Equipment</h2><div class="box">${eq.length?`<ul class="equip">${eq.map((e,i)=>`<li><label><input type="checkbox" data-eq="${i}" ${ticks.includes(i)?"checked":""}><span>${esc(e)}</span></label></li>`).join("")}</ul><p class="note" style="margin-bottom:0">Tick items off as you pack. Ticks are saved on this device only.</p>`:"No equipment needed."}</div></section>
+  <section class="sec"><h2>Running sheet</h2><ol class="run">${acts||`<li class="note">No activities added yet.</li>`}</ol></section>
+  ${p.safety?`<section class="sec"><h2>Safety</h2><div class="box safety">${esc(p.safety)}</div></section>`:""}
+  ${p.wet?`<section class="sec"><h2>Small space / no court version</h2><div class="box" style="white-space:pre-line">${esc(p.wet)}</div></section>`:""}
+  ${canEdit?`<div class="owner"><a class="btn" href="#edit-${esc(p.id)}">Edit plan</a><a class="btn ghost" href="#new" data-dup="${esc(p.id)}">Duplicate</a><button class="btn warn" data-del="${esc(p.id)}">Delete</button></div>`:""}
+  </article>`;window.scrollTo(0,0)}
+
+const blankAct=()=>({phase:"Warm-up",name:"",mins:10,setup:"",run:"",points:"",easier:"",harder:""});
+function renderEdit(id){if(!canEdit){app.innerHTML=`<div class="empty"><h3>Only Netball Lab admins can edit plans</h3>Use Admin login at the bottom of the page.<div style="margin-top:16px"><a class="btn" href="#${prog}">Back to plans</a></div></div>`;return}
+  if(!draft){const p=id&&plans.find(x=>x.id===id);
+    draft=p?structuredClone({...p,equipment:(p.equipment||[]).join("\n")}):{id:"",title:"",prog,type:type!=="All"?type:TYPES[0],band:band!=="All"&&BANDS[prog].includes(band)?band:BANDS[prog][0],focus:"",duration:60,group:"",overview:"",equipment:"",safety:"",wet:"",activities:[blankAct()],athlete:"",date:"",done:false,result:""};
+    draft.activities=(draft.activities||[]).map(a=>({...a}))}
+  const d=draft;if(!BANDS[d.prog].includes(d.band))d.band=BANDS[d.prog][0];
+  const opt=(arr,cur)=>arr.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(l)}</option>`}).join("");
+  const F=(k,l,extra="",hint="")=>`<div class="f ${extra}"><label for="f-${k}">${l}</label>${["overview","equipment","safety","wet"].includes(k)?`<textarea id="f-${k}" data-k="${k}">${esc(d[k])}</textarea>`:`<input id="f-${k}" data-k="${k}" value="${esc(d[k])}" ${k==="duration"?'type="number" min="5" step="5" inputmode="numeric"':""}>`}${hint?`<div class="hint">${hint}</div>`:""}</div>`;
+  app.innerHTML=`<form class="ed" id="edf" novalidate><h1>${d.id?"Edit plan":"New session plan"}</h1><p class="note">Coaches see changes as soon as you save.</p>
+  <div class="fs">${F("title","Plan title","full")}
+  <div class="f"><label for="f-prog">Program</label><select id="f-prog" data-k="prog">${opt(PROGS,d.prog)}</select></div>
+  <div class="f"><label for="f-band">Age group</label><select id="f-band" data-k="band">${opt(BANDS[d.prog],d.band)}</select></div>
+  ${F("focus","Skill focus","","e.g. Footwork, Shooting, Defence")}
+  ${d.band===IND?`<div class="f full indv"><b class="disp">Individual session</b><div class="fs" style="margin-top:10px">
+   <div class="f"><label for="f-athlete">Athlete</label><select id="f-athlete" data-k="athlete"><option value="">Choose an athlete…</option>${opt([...athletes].sort((a,b)=>String(a.name).localeCompare(b.name)).map(a=>[a.id,a.name]),d.athlete)}</select>${athletes.length?"":`<div class="hint">Add athletes on the Individuals page first.</div>`}</div>
+   <div class="f"><label for="f-date">Session date</label><input id="f-date" data-k="date" type="date" value="${esc(d.date)}"></div>
+   <div class="f full"><label class="chk"><input type="checkbox" data-k="done" ${d.done?"checked":""}> Session done</label></div>
+   <div class="f full"><label for="f-result">How it went</label><textarea id="f-result" data-k="result" placeholder="What you worked on, progress, what to do next time">${esc(d.result)}</textarea></div></div></div>`:""}
+  ${F("duration","Duration (minutes)")}${F("group","Group size","","e.g. 10–24 players")}
+  ${F("overview","Overview — what players will learn","full")}${F("equipment","Equipment","full","One item per line")}
+  ${F("safety","Safety notes","full")}${F("wet","Small space / no court version","full")}</div>
+  <h2 class="disp" style="font-size:24px;margin-top:28px">Running sheet</h2>
+  ${d.activities.map((a,i)=>`<div class="actE"><div class="hd"><h3>Activity ${i+1}</h3><div style="display:flex;gap:6px">${i?`<button type="button" class="btn ghost" data-up="${i}" aria-label="Move up">↑</button>`:""}<button type="button" class="btn ghost" data-rm="${i}">Remove</button></div></div>
+   <div class="fs"><div class="f"><label>Phase</label><select data-a="${i}" data-f="phase">${opt(PHASES,a.phase)}</select></div>
+   <div class="f"><label>Minutes</label><input data-a="${i}" data-f="mins" type="number" min="1" inputmode="numeric" value="${esc(a.mins)}"></div>
+   <div class="f full"><label>Activity name</label><input data-a="${i}" data-f="name" value="${esc(a.name)}"></div>
+   ${[["setup","Set-up"],["run","How it runs"],["points","Coaching points (one per line)"],["easier","Make it easier"],["harder","Make it harder"]].map(([f,l])=>`<div class="f ${f==="easier"||f==="harder"?"":"full"}"><label>${l}</label><textarea data-a="${i}" data-f="${f}">${esc(a[f])}</textarea></div>`).join("")}</div></div>`).join("")}
+  <button type="button" class="btn ghost" id="addAct" style="margin-top:14px">+ Add activity</button>
+  <div class="sticky"><button class="btn" type="submit" id="saveB">Save plan</button><a class="btn ghost" href="${d.id?"#p-"+esc(d.id):"#"+esc(prog)}">Cancel</a><span class="msg" id="emsg" role="status"></span></div></form>`}
+
+function render(){const r=route();renderTabs();if(r.v!=="edit"){draft=null}
+  if(r.v!=="athlete")editAth=false;
+  if(r.v==="plan")renderPlan(r.id);else if(r.v==="edit")renderEdit(r.id);else if(r.v==="athlete")renderAthlete(r.id);else renderList()}
+
+async function toggleDone(id){const p=plans.find(x=>x.id===id);if(!p)return;const{id:_,...rest}=p;
+  try{await db.collection("plans").doc(id).set({...rest,done:!p.done,date:rest.date||(!p.done?today():""),updated:new Date().toISOString()})}catch(e){}}
+
+async function save(){const d=draft,m=document.getElementById("emsg");
+  if(!d.title.trim()){m.textContent="Give the plan a title first.";document.getElementById("f-title").focus();return}
+  const ind=d.band===IND;
+  if(ind&&!d.athlete){m.textContent="Choose the athlete this plan is for.";document.getElementById("f-athlete").focus();return}
+  const id=d.id||(d.prog+"-"+Date.now().toString(36));
+  const doc={athlete:ind?d.athlete:"",date:ind?String(d.date||""):"",done:ind?!!d.done:false,result:ind?String(d.result||"").trim():"",prog:d.prog,band:d.band,type:d.prog==="academy"?"Academy":"Training",focus:String(d.focus||"").trim(),title:d.title.trim(),duration:Math.max(0,parseInt(d.duration)||0),group:String(d.group).trim(),overview:d.overview.trim(),
+    equipment:String(d.equipment).split("\n").map(s=>s.trim()).filter(Boolean),safety:d.safety.trim(),wet:d.wet.trim(),
+    activities:d.activities.filter(a=>a.name.trim()||a.run.trim()).map(a=>({...a,mins:parseInt(a.mins)||0})),updated:new Date().toISOString()};
+  const b=document.getElementById("saveB");b.disabled=true;m.textContent="Saving…";
+  try{await db.collection("plans").doc(id).set(doc);draft=null;location.hash="p-"+id}
+  catch(e){b.disabled=false;m.textContent=e&&e.code==="unauthorised"?"You've been logged out. Log in again, then save.":e&&e.code==="quota_exceeded"?"That plan is too long to save.":"Couldn't save. Check your connection and try again."}}
+
+let pendingDel=null;const dlg=document.getElementById("dlg");
+function askDel(kind,id){pendingDel={kind,id};const a=kind==="ath";
+  document.getElementById("dlgT").textContent=a?`Remove ${athName(id)||"this athlete"}?`:"Delete this plan?";
+  document.getElementById("dlgB").textContent=a?"Their plans stay in the library under “Plans not linked to an athlete”. This can't be undone.":"Coaches will no longer see it. This can't be undone.";
+  document.getElementById("dlgYes").textContent=a?"Remove athlete":"Delete plan";dlg.hidden=false;document.getElementById("dlgNo").focus()}
+document.getElementById("dlgNo").onclick=()=>{dlg.hidden=true;pendingDel=null};
+document.getElementById("dlgYes").onclick=async()=>{const d=pendingDel;dlg.hidden=true;pendingDel=null;if(!d)return;
+  try{if(d.kind==="ath"){await db.collection("athletes").doc(d.id).delete();location.hash="academy"}
+    else{const p=plans.find(x=>x.id===d.id);await db.collection("plans").doc(d.id).delete();location.hash=p&&athName(p.athlete)?"a-"+p.athlete:p?p.prog:prog}}catch(e){}};
+
+tabsEl.addEventListener("click",e=>{const t=e.target.closest("[data-s]");if(!t)return;qEl.value="";if(prog!==t.dataset.s)band="All";prog=t.dataset.s;ls.set("nl.prog",prog);
+  if(location.hash==="#"+prog)render();else location.hash=prog});
+qEl.addEventListener("input",()=>{if(route().v!=="list")history.replaceState(null,"","#"+prog);render()});
+app.addEventListener("click",e=>{const g=e.target;
+  const fv=g.closest("[data-fav]");if(fv){e.stopPropagation();const id=fv.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);ls.set("nl.favs",[...favs]);render();return}
+  const dn=g.closest("[data-done]");if(dn){e.stopPropagation();toggleDone(dn.dataset.done);return}
+  const nf=g.closest("[data-newfor]");if(nf){e.preventDefault();draft={id:"",title:"",prog:"academy",type:"Academy",band:IND,focus:"",duration:60,group:"1 athlete",overview:"",equipment:"",safety:"",wet:"",activities:[blankAct()],athlete:nf.dataset.newfor,date:today(),done:false,result:""};location.hash="new";if(route().v==="edit")renderEdit();return}
+  const at=g.closest("[data-ath]");if(at){location.hash="a-"+at.dataset.ath;return}
+  if(g.id==="athEditT"){editAth=!editAth;render();return}
+  const da=g.closest("[data-delath]");if(da){askDel("ath",da.dataset.delath);return}
+  const op=g.closest("[data-open]");if(op){location.hash="p-"+op.dataset.open;return}
+  const b=g.closest("[data-band]");if(b){band=b.dataset.band;render();return}
+  const ty=g.closest("[data-type]");if(ty){type=ty.dataset.type;render();return}
+  if(g.closest("#starF")){starOnly=!starOnly;render();return}
+  const dl=g.closest("[data-del]");if(dl){askDel("plan",dl.dataset.del);return}
+  const du=g.closest("[data-dup]");if(du){e.preventDefault();const p=plans.find(x=>x.id===du.dataset.dup);draft=structuredClone({...p,id:"",title:p.title+" (copy)",equipment:(p.equipment||[]).join("\n")});location.hash="new";if(route().v==="edit")renderEdit();return}
+  if(g.id==="addAct"){draft.activities.push(blankAct());renderEdit();return}
+  const rm=g.closest("[data-rm]");if(rm){draft.activities.splice(+rm.dataset.rm,1);renderEdit();return}
+  const up=g.closest("[data-up]");if(up){const i=+up.dataset.up,a=draft.activities;[a[i-1],a[i]]=[a[i],a[i-1]];renderEdit();return}});
+app.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target;
+  if(t.dataset&&t.dataset.open){e.preventDefault();location.hash="p-"+t.dataset.open}else if(t.dataset&&t.dataset.ath){e.preventDefault();location.hash="a-"+t.dataset.ath}});
+app.addEventListener("input",e=>{const t=e.target;if(!draft)return;
+  if(t.dataset.k)draft[t.dataset.k]=t.type==="checkbox"?t.checked:t.value;else if(t.dataset.a)draft.activities[+t.dataset.a][t.dataset.f]=t.value});
+app.addEventListener("change",async e=>{const t=e.target;
+  if(draft&&(t.dataset.k==="prog"||t.dataset.k==="band")){draft[t.dataset.k]=t.value;if(t.dataset.k==="band"&&t.value===IND){draft.type="Academy";if(!draft.date)draft.date=today()}renderEdit();return}
+  if(t.dataset.eq!=null){const id=route().id,k="nl.eq."+id;let a=ls.get(k,[]);const i=+t.dataset.eq;a=t.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);ls.set(k,a)}});
+app.addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
+  if(f.id==="addAth"){const inp=document.getElementById("athNew"),m=document.getElementById("athMsg"),n=inp.value.trim();
+    if(!n){m.textContent="Type the athlete's name first.";inp.focus();return}
+    if(athletes.some(a=>String(a.name).toLowerCase()===n.toLowerCase())){m.textContent=n+" is already on the list.";return}
+    m.textContent="Adding…";try{await db.collection("athletes").doc("ath-"+Date.now().toString(36)).set({name:n,notes:"",created:new Date().toISOString()})}catch(err){m.textContent="Couldn't add. Check your connection and try again."}return}
+  if(f.id==="athEdit"){const id=route().id,n=document.getElementById("ae-n").value.trim(),m=document.getElementById("aeMsg");
+    if(!n){m.textContent="The athlete needs a name.";return}const a=athletes.find(x=>x.id===id);
+    m.textContent="Saving…";try{await db.collection("athletes").doc(id).set({name:n,notes:document.getElementById("ae-t").value.trim(),created:(a&&a.created)||new Date().toISOString()});editAth=false;render()}catch(err){m.textContent="Couldn't save. Try again."}return}
+  save()});
+window.addEventListener("hashchange",render);
+render();
+
+const KEY="nl.key",CACHE="nl.cache";
+function adminKey(){try{return localStorage.getItem(KEY)||""}catch(e){return""}}
+async function api(path,opt={}){const r=await fetch("/api/"+path,{...opt,headers:{"content-type":"application/json","x-admin-key":adminKey(),...(opt.headers||{})}});
+  if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;try{e.code=(await r.json()).error}catch(x){}throw e}return r.json()}
+function apply(d){athletes=(d.athletes||[]);plans=(d.plans||[]).map(p=>{p.band=FIX[p.band]||p.band;p.type=p.prog==="academy"?"Academy":"Training";return p})}
+async function load(){try{const d=await api("data");apply(d);status="ok";ls.set(CACHE,d)}catch(e){status=plans.length?"stale":"offline"}
+  if(route().v!=="edit")render();else renderTabs()}
+db={collection:c=>({doc:id=>({set:async doc=>{try{await api(c+"/"+encodeURIComponent(id),{method:"PUT",body:JSON.stringify(doc)})}catch(e){if(e.status===401){logout();throw Object.assign(e,{code:"unauthorised"})}if(e.status===413)e.code="quota_exceeded";throw e}await load()},
+  delete:async()=>{await api(c+"/"+encodeURIComponent(id),{method:"DELETE"});await load()}})})};
+function logout(){try{localStorage.removeItem(KEY)}catch(e){}canEdit=false;renderAdm();render()}
+const admBtn=document.getElementById("admBtn"),lg=document.getElementById("lg");
+function renderAdm(){admBtn.textContent=canEdit?"Log out":"Admin login"}
+admBtn.onclick=()=>{if(canEdit){logout();return}lg.hidden=false;document.getElementById("lgMsg").textContent="";const p=document.getElementById("lgPw");p.value="";p.focus()};
+document.getElementById("lgNo").onclick=()=>{lg.hidden=true};
+document.getElementById("lgF").onsubmit=async e=>{e.preventDefault();const pw=document.getElementById("lgPw").value,m=document.getElementById("lgMsg");if(!pw){m.textContent="Type the admin password.";return}
+  m.textContent="Checking…";try{const r=await fetch("/api/login",{method:"POST",headers:{"x-admin-key":pw}});if(!r.ok)throw r;try{localStorage.setItem(KEY,pw)}catch(x){}canEdit=true;lg.hidden=true;renderAdm();render()}
+  catch(x){m.textContent=x&&x.status===401?"That password isn't right.":"Couldn't check. Are you online?"}};
+(async()=>{const c=ls.get(CACHE,null);if(c){apply(c);status="stale";render()}
+  if(adminKey()){try{const r=await fetch("/api/login",{method:"POST",headers:{"x-admin-key":adminKey()}});if(r.ok)canEdit=true;else if(r.status===401)try{localStorage.removeItem(KEY)}catch(e){}}catch(e){canEdit=true}}
+  renderAdm();await load()})();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&route().v!=="edit")load()});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
