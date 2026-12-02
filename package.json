@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@anthropic-ai/sdk": "latest",
     "@netlify/blobs": "^8.1.0"
   }
 }
