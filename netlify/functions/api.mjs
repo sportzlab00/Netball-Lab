@@ -29,6 +29,33 @@ export default async (req) => {
     return json({ ok: isAdmin }, isAdmin ? 200 : 401);
   }
 
+  // Files (Word, PDF, images, videos) are stored in pieces of up to 3 MB, because Netlify
+  // functions can only send or receive about 4.5 MB at a time. The app joins the pieces back up.
+  if (parts[0] === "files") {
+    const [, fid, n] = parts;
+    if (!fid || !/^[\w-]{1,80}$/.test(fid)) return json({ error: "not_found" }, 404);
+    const files = getStore({ name: "netball-lab-files", consistency: "strong" });
+    if (req.method === "GET" && /^\d{1,4}$/.test(n || "")) {
+      const buf = await files.get(fid + "/" + n, { type: "arrayBuffer" });
+      if (!buf) return json({ error: "not_found" }, 404);
+      return new Response(buf, { headers: { "content-type": "application/octet-stream", "cache-control": "public, max-age=31536000, immutable" } });
+    }
+    if (!isAdmin) return json({ error: "unauthorised" }, 401);
+    if (req.method === "PUT" && /^\d{1,4}$/.test(n || "")) {
+      const buf = await req.arrayBuffer();
+      if (!buf.byteLength) return json({ error: "bad_request" }, 400);
+      if (buf.byteLength > 3.5 * 1024 * 1024) return json({ error: "too_large" }, 413);
+      await files.set(fid + "/" + n, buf);
+      return json({ ok: true });
+    }
+    if (req.method === "DELETE" && !n) {
+      const { blobs } = await files.list({ prefix: fid + "/" });
+      await Promise.all(blobs.map(b => files.delete(b.key)));
+      return json({ ok: true });
+    }
+    return json({ error: "method_not_allowed" }, 405);
+  }
+
   const [col, id] = parts;
   if (!COLS.includes(col) || !id || !/^[\w-]{1,80}$/.test(id)) return json({ error: "not_found" }, 404);
   if (!isAdmin) return json({ error: "unauthorised" }, 401);
