@@ -128,6 +128,23 @@ main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
 .imp .st{font-size:14px;color:var(--pink)}.imp .st.err{color:#ff8a80}
 .imp .btn.ghost{color:#fff;border-color:#444}
 .done{background:light-dark(#ffeaf5,#2a0a1b);border:1px solid var(--pink);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:15px}
+.files{display:grid;gap:10px}
+.fl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fi{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:700 12px Inter;color:#fff;background:#111}
+.fi.pdf{background:#c8102e}.fi.word{background:#185abd}.fi.video{background:var(--pink);color:#111}.fi.image{background:#5b5b5b}.fi.link{background:#2a2a2a;color:var(--pink)}
+.fl b{display:block;font-weight:600;overflow-wrap:anywhere}.fl small{color:var(--mute);font-size:13px}
+.fl .btn{min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
+.fl video{grid-column:1/-1;width:100%;max-height:70vh;border-radius:10px;background:#000}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.thumb{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:light-dark(#ece6e9,#222);border:1px solid var(--line);position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;inset:auto 0 0 0;padding:4px 8px;font-size:12px;background:#000a;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar2{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar2 i{display:block;height:100%;background:var(--pink)}
+.addf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.addf .file{position:relative;cursor:pointer}.addf .file input{position:absolute;opacity:0;width:1px;height:1px}
+.linkrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.linkrow input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;min-height:46px;font-size:16px}
+@media(max-width:600px){.linkrow{grid-template-columns:minmax(0,1fr)}.fl{grid-template-columns:40px minmax(0,1fr)}.fl .btn,.fl .act2{grid-column:1/-1}}
 .dlg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
 .foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(30px + env(safe-area-inset-bottom));display:flex;justify-content:flex-end}
 .dlg>div,.dlg>form{background:var(--card);border-radius:18px;padding:22px;max-width:400px;width:100%}
@@ -203,7 +220,7 @@ function route(){const h=location.hash.slice(1);
 function renderTabs(){tabsEl.innerHTML=PROGS.map(([id,n])=>{const c=plans.filter(p=>p.prog===id).length;
   return`<button class="tab" role="tab" data-s="${id}" aria-selected="${id===prog&&!qEl.value}">${esc(n).replace(" Sessions","<span class=\"lg\"> Sessions</span>")}<span class="n">${c}</span></button>`}).join("")}
 
-function matches(p,q){const t=[p.title,p.overview,p.band,p.type,p.focus,athName(p.athlete),p.duration+" min",progName(p.prog),(p.equipment||[]).join(" "),...(p.activities||[]).map(a=>a.name+" "+a.run)].join(" ").toLowerCase();
+function matches(p,q){const t=[p.title,p.overview,p.band,p.type,p.focus,athName(p.athlete),p.duration+" min",progName(p.prog),(p.equipment||[]).join(" "),(p.attachments||[]).map(a=>a.name).join(" "),...(p.activities||[]).map(a=>a.name+" "+a.run)].join(" ").toLowerCase();
   return q.split(/\s+/).filter(Boolean).every(w=>t.includes(w))}
 
 function cardHTML(p){const f=favs.has(p.id),eq=(p.equipment||[]).length;
@@ -211,7 +228,7 @@ function cardHTML(p){const f=favs.has(p.id),eq=(p.equipment||[]).length;
   <button class="star" data-fav="${esc(p.id)}" aria-pressed="${f}" aria-label="${f?"Remove from":"Add to"} starred">${f?STAR:STARO}</button>
   <div class="tags"><span class="tag k">${esc(p.band)}</span>${p.focus?`<span class="tag">${esc(p.focus)}</span>`:""}${athName(p.athlete)?`<span class="tag">${esc(athName(p.athlete))}</span>`:""}${qEl.value?`<span class="tag">${esc(progName(p.prog))}</span>`:""}</div>
   <h3>${esc(p.title)}</h3><p>${esc(p.overview)}</p>
-  <div class="meta"><span>${esc(p.duration)} min</span><span>${esc(p.group||"Any group size")}</span><span>${eq?eq+" equipment items":"No equipment"}</span></div></div>`}
+  <div class="meta"><span>${esc(p.duration)} min</span><span>${esc(p.group||"Any group size")}</span><span>${eq?eq+" equipment items":"No equipment"}</span>${(p.attachments||[]).length?`<span>${p.attachments.length} file${p.attachments.length===1?"":"s"}</span>`:""}</div></div>`}
 
 function renderList(){const q=qEl.value.trim().toLowerCase();
   let list=q?plans.filter(p=>matches(p,q)):plans.filter(p=>p.prog===prog);
@@ -274,11 +291,13 @@ function renderPlan(id){const p=plans.find(x=>x.id===id);
   <div class="facts"><div class="fact"><b>${esc(p.duration)} min</b><span>Duration</span></div><div class="fact"><b>${esc(p.group||"Any")}</b><span>Group size</span></div><div class="fact"><b>${(p.activities||[]).length}</b><span>Activities</span></div></div></div>
   ${p.band===IND?`<section class="sec"><h2>Athlete record</h2><div class="box rec"><div><b>${an?esc(an):"No athlete linked"}</b><span>${p.date?esc(fmtDate(p.date)):"No date set"} · ${p.done?"✓ Done":"Planned"}</span>${p.result?`<p>${esc(p.result)}</p>`:""}</div>${canEdit?`<button class="btn ${p.done?"ghost":""}" data-done="${esc(p.id)}">${p.done?"Mark as not done":"Mark as done"}</button>`:""}</div></section>`:""}
   <section class="sec"><h2>Equipment</h2><div class="box">${eq.length?`<ul class="equip">${eq.map((e,i)=>`<li><label><input type="checkbox" data-eq="${i}" ${ticks.includes(i)?"checked":""}><span>${esc(e)}</span></label></li>`).join("")}</ul><p class="note" style="margin-bottom:0">Tick items off as you pack. Ticks are saved on this device only.</p>`:"No equipment needed."}</div></section>
+  ${(p.attachments||[]).length?`<section class="sec"><h2>Files &amp; videos</h2><div id="atts">${filesHTML(p)}</div></section>`:""}
   <section class="sec"><h2>Running sheet</h2><ol class="run">${acts||`<li class="note">No activities added yet.</li>`}</ol></section>
   ${p.safety?`<section class="sec"><h2>Safety</h2><div class="box safety">${esc(p.safety)}</div></section>`:""}
   ${p.wet?`<section class="sec"><h2>Small space / no court version</h2><div class="box" style="white-space:pre-line">${esc(p.wet)}</div></section>`:""}
   ${canEdit?`<div class="owner"><a class="btn" href="#edit-${esc(p.id)}">Edit plan</a><a class="btn ghost" href="#new" data-dup="${esc(p.id)}">Duplicate</a><button class="btn warn" data-del="${esc(p.id)}">Delete</button></div>`:""}
-  </article>`;window.scrollTo(0,0)}
+  </article>`;window.scrollTo(0,0);
+  (p.attachments||[]).filter(a=>fkind(a)==="image"&&(a.size||0)<15728640).forEach(loadFile)}
 
 const blankAct=()=>({phase:"Warm-up",name:"",mins:10,setup:"",run:"",points:"",easier:"",harder:""});
 function renderEdit(id){if(!canEdit){app.innerHTML=`<div class="empty"><h3>Only Netball Lab admins can edit plans</h3>Use Admin login at the bottom of the page.<div style="margin-top:16px"><a class="btn" href="#${prog}">Back to plans</a></div></div>`;return}
@@ -286,6 +305,7 @@ function renderEdit(id){if(!canEdit){app.innerHTML=`<div class="empty"><h3>Only 
     draft=p?structuredClone({...p,equipment:(p.equipment||[]).join("\n")}):{id:"",title:"",prog,type:type!=="All"?type:TYPES[0],band:band!=="All"&&BANDS[prog].includes(band)?band:BANDS[prog][0],focus:"",duration:60,group:"",overview:"",equipment:"",safety:"",wet:"",activities:[blankAct()],athlete:"",date:"",done:false,result:""};
     draft.activities=(draft.activities||[]).map(a=>({...a}))}
   const d=draft;if(!BANDS[d.prog].includes(d.band))d.band=BANDS[d.prog][0];
+  d.attachments=(d.attachments||[]).map(a=>({...a}));d.uploads=d.uploads||[];
   const opt=(arr,cur)=>arr.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(l)}</option>`}).join("");
   const F=(k,l,extra="",hint="")=>`<div class="f ${extra}"><label for="f-${k}">${l}</label>${["overview","equipment","safety","wet"].includes(k)?`<textarea id="f-${k}" data-k="${k}">${esc(d[k])}</textarea>`:`<input id="f-${k}" data-k="${k}" value="${esc(d[k])}" ${k==="duration"?'type="number" min="5" step="5" inputmode="numeric"':""}>`}${hint?`<div class="hint">${hint}</div>`:""}</div>`;
   app.innerHTML=`<form class="ed" id="edf" novalidate><h1>${d.id?"Edit plan":"New session plan"}</h1><p class="note">Coaches see changes as soon as you save.</p>
@@ -301,6 +321,7 @@ function renderEdit(id){if(!canEdit){app.innerHTML=`<div class="empty"><h3>Only 
   ${F("duration","Duration (minutes)")}${F("group","Group size","","e.g. 10–24 players")}
   ${F("overview","Overview — what players will learn","full")}${F("equipment","Equipment","full","One item per line")}
   ${F("safety","Safety notes","full")}${F("wet","Small space / no court version","full")}</div>
+  <h2 class="disp" style="font-size:24px;margin-top:28px">Files &amp; videos</h2><div class="box" id="attE" style="margin-top:12px">${editFilesHTML()}</div>
   <h2 class="disp" style="font-size:24px;margin-top:28px">Running sheet</h2>
   ${d.activities.map((a,i)=>`<div class="actE"><div class="hd"><h3>Activity ${i+1}</h3><div style="display:flex;gap:6px">${i?`<button type="button" class="btn ghost" data-up="${i}" aria-label="Move up">↑</button>`:""}<button type="button" class="btn ghost" data-rm="${i}">Remove</button></div></div>
    <div class="fs"><div class="f"><label>Phase</label><select data-a="${i}" data-f="phase">${opt(PHASES,a.phase)}</select></div>
@@ -310,7 +331,55 @@ function renderEdit(id){if(!canEdit){app.innerHTML=`<div class="empty"><h3>Only 
   <button type="button" class="btn ghost" id="addAct" style="margin-top:14px">+ Add activity</button>
   <div class="sticky"><button class="btn" type="submit" id="saveB">Save plan</button><a class="btn ghost" href="${d.id?"#p-"+esc(d.id):"#"+esc(prog)}">Cancel</a><span class="msg" id="emsg" role="status"></span></div></form>`}
 
-function render(){const r=route();renderTabs();if(r.v!=="edit"){draft=null}
+/* ---------- files & videos ---------- */
+const CH=3*1024*1024,MAXF=100*1024*1024,fstate={},newUploads=new Set();
+const fkind=a=>{if(a.kind==="link")return"link";const t=String(a.type||""),n=String(a.name||"").toLowerCase();
+  if(t.startsWith("image/"))return"image";if(t.startsWith("video/")||/\.(mp4|mov|m4v|webm)$/.test(n))return"video";if(t==="application/pdf"||n.endsWith(".pdf"))return"pdf";if(/\.(docx?|rtf|odt)$/.test(n))return"word";return"file"};
+const FLAB={image:"IMG",video:"VID",pdf:"PDF",word:"DOC",file:"FILE",link:"LINK"};
+const fsize=b=>b>=1048576?(b/1048576).toFixed(b>=10485760?0:1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+const safeUrl=u=>/^https?:\/\//i.test(String(u||""))?String(u):"";
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return""}};
+async function uploadFile(f,onp){const id="f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),n=Math.max(1,Math.ceil(f.size/CH));
+  for(let i=0;i<n;i++){let ok=false;for(let t=0;t<3&&!ok;t++){try{const r=await fetch(`/api/files/${id}/${i}`,{method:"PUT",headers:{"x-admin-key":adminKey(),"content-type":"application/octet-stream"},body:f.slice(i*CH,(i+1)*CH)});
+      if(r.status===401){const e=new Error("unauthorised");e.code="unauthorised";throw e}ok=r.ok}catch(e){if(e.code)throw e}}
+    if(!ok)throw new Error("upload failed");onp((i+1)/n)}
+  return{kind:"file",id,name:f.name,type:f.type||"",size:f.size,chunks:n}}
+async function loadFile(a){const s=fstate[a.id]||(fstate[a.id]={st:"idle",pct:0});if(s.st==="ready"||s.st==="loading")return;
+  s.st="loading";s.pct=0;paintFiles();const parts=[];
+  try{for(let i=0;i<a.chunks;i++){const r=await fetch(`/api/files/${a.id}/${i}`);if(!r.ok)throw 0;parts.push(await r.blob());s.pct=(i+1)/a.chunks;paintFiles()}
+    s.url=URL.createObjectURL(new Blob(parts,{type:a.type||"application/octet-stream"}));s.st="ready"}catch(e){s.st="error"}paintFiles()}
+function delFiles(ids,keepFor){for(const id of ids){if(plans.some(p=>p.id!==keepFor&&(p.attachments||[]).some(a=>a.id===id)))continue;
+  fetch(`/api/files/${id}`,{method:"DELETE",headers:{"x-admin-key":adminKey()}}).catch(()=>{})}}
+function filesHTML(p){const at=(p.attachments||[]);if(!at.length)return"";
+  const imgs=at.filter(a=>fkind(a)==="image"),rest=at.filter(a=>fkind(a)!=="image");
+  const pct=s=>`<div class="bar2" role="progressbar" aria-valuenow="${Math.round(s.pct*100)}"><i style="width:${Math.round(s.pct*100)}%"></i></div>`;
+  const row=a=>{const k=fkind(a),s=fstate[a.id]||{st:"idle"};let act;
+    if(k==="link"){const u=safeUrl(a.url);act=u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open link</a>`:""}
+    else if(s.st==="ready")act=k==="video"?"":`<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener" ${k==="pdf"?"":`download="${esc(a.name)}"`}>${k==="pdf"?"Open PDF":"Download"}</a>`;
+    else if(s.st==="loading")act=`<span class="act2 note" style="margin:0">Loading ${Math.round(s.pct*100)}%</span>`;
+    else act=`<button class="btn ghost" data-load="${esc(a.id)}">${s.st==="error"?"Try again":k==="video"?"Play video":"Open"}</button>`;
+    return`<li class="fl"><div class="fi ${k}" aria-hidden="true">${FLAB[k]}</div><div><b>${esc(a.name||hostOf(a.url)||"Link")}</b><small>${k==="link"?esc(hostOf(a.url)):esc(fsize(a.size||0))}</small>${s.st==="loading"?pct(s):""}</div>${act}
+    ${k==="video"&&s.st==="ready"?`<video controls playsinline preload="metadata" src="${esc(s.url)}"></video>`:""}</li>`};
+  return`${imgs.length?`<div class="thumbs">${imgs.map(a=>{const s=fstate[a.id]||{st:"idle"};return s.st==="ready"?`<a class="thumb" href="${esc(s.url)}" target="_blank" rel="noopener"><img src="${esc(s.url)}" alt="${esc(a.name)}"><span>${esc(a.name)}</span></a>`:`<button class="thumb" data-load="${esc(a.id)}" aria-label="Load ${esc(a.name)}"><span>${s.st==="loading"?"Loading "+Math.round((s.pct||0)*100)+"%":s.st==="error"?"Tap to retry":esc(a.name)}</span></button>`}).join("")}</div>`:""}
+  ${rest.length?`<ul class="files" style="list-style:none;padding:0;margin:${imgs.length?"12px 0 0":"0"}">${rest.map(row).join("")}</ul>`:""}`}
+function paintFiles(){const el=document.getElementById("atts");if(el){const p=plans.find(x=>x.id===route().id);if(p)el.innerHTML=filesHTML(p)}}
+function editFilesHTML(){const at=draft.attachments||[],up=draft.uploads||[];
+  return`<ul class="files" style="list-style:none;padding:0;margin:0">${at.map((a,i)=>{const k=fkind(a);return`<li class="fl"><div class="fi ${k}" aria-hidden="true">${FLAB[k]}</div><div><b>${esc(a.name||hostOf(a.url))}</b><small>${k==="link"?esc(hostOf(a.url)):esc(fsize(a.size||0))}</small></div><button type="button" class="btn ghost" data-rmatt="${i}">Remove</button></li>`}).join("")}
+  ${up.map(u=>`<li class="fl"><div class="fi ${fkind(u)}" aria-hidden="true">${FLAB[fkind(u)]}</div><div><b>${esc(u.name)}</b><small>${u.err?`<span style="color:var(--danger)">${esc(u.err)}</span>`:"Uploading "+Math.round(u.pct*100)+"%"}</small>${u.err?"":`<div class="bar2"><i style="width:${Math.round(u.pct*100)}%"></i></div>`}</div>${u.err?`<button type="button" class="btn ghost" data-rmup="${esc(u.key)}">OK</button>`:""}</li>`).join("")}</ul>
+  ${!at.length&&!up.length?`<p class="note" style="margin:0">No files yet.</p>`:""}
+  <div class="addf"><label class="btn file">+ Add files<input type="file" id="addFiles" multiple accept="image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.rtf"></label></div>
+  <div class="linkrow"><input id="lnkU" type="url" inputmode="url" placeholder="Paste a link, e.g. YouTube or Google Drive" aria-label="Link address"><input id="lnkN" placeholder="Name (optional)" aria-label="Link name"><button type="button" class="btn ghost" id="addLnk">Add link</button></div>
+  <p class="note" id="fmsg" role="status">Word, PDF, images and videos up to 100 MB each. For long videos, upload to YouTube or Google Drive and add the link.</p>`}
+function paintEditFiles(){const el=document.getElementById("attE");if(el)el.innerHTML=editFilesHTML()}
+async function addFiles(list){for(const f of list){const u={key:Math.random().toString(36).slice(2),name:f.name,type:f.type,pct:0};
+    if(f.size>MAXF){u.err="Too big — files must be under 100 MB.";draft.uploads.push(u);paintEditFiles();continue}
+    draft.uploads.push(u);paintEditFiles();const d=draft;
+    try{const a=await uploadFile(f,p=>{u.pct=p;paintEditFiles()});newUploads.add(a.id);
+      if(draft===d){d.uploads=d.uploads.filter(x=>x!==u);d.attachments.push(a)}else delFiles([a.id])}
+    catch(e){u.err=e.code==="unauthorised"?"You've been logged out. Log in again.":"Upload failed. Check your connection and try again."}
+    paintEditFiles()}}
+
+function render(){const r=route();renderTabs();if(r.v!=="edit"){if(newUploads.size){delFiles([...newUploads]);newUploads.clear()}draft=null}
   if(r.v!=="athlete")editAth=false;
   if(r.v==="plan")renderPlan(r.id);else if(r.v==="edit")renderEdit(r.id);else if(r.v==="athlete")renderAthlete(r.id);else renderList()}
 
@@ -325,8 +394,11 @@ async function save(){const d=draft,m=document.getElementById("emsg");
   const doc={athlete:ind?d.athlete:"",date:ind?String(d.date||""):"",done:ind?!!d.done:false,result:ind?String(d.result||"").trim():"",prog:d.prog,band:d.band,type:d.prog==="academy"?"Academy":"Training",focus:String(d.focus||"").trim(),title:d.title.trim(),duration:Math.max(0,parseInt(d.duration)||0),group:String(d.group).trim(),overview:d.overview.trim(),
     equipment:String(d.equipment).split("\n").map(s=>s.trim()).filter(Boolean),safety:d.safety.trim(),wet:d.wet.trim(),
     activities:d.activities.filter(a=>a.name.trim()||a.run.trim()).map(a=>({...a,mins:parseInt(a.mins)||0})),updated:new Date().toISOString()};
+  if((d.uploads||[]).some(u=>!u.err)){m.textContent="Wait for the files to finish uploading, then save.";return}
+  doc.attachments=(d.attachments||[]).map(a=>a.kind==="link"?{kind:"link",url:a.url,name:a.name||""}:{kind:"file",id:a.id,name:a.name,type:a.type,size:a.size,chunks:a.chunks});
+  const prev=plans.find(x=>x.id===d.id),gone=(prev?.attachments||[]).filter(a=>a.kind==="file"&&!doc.attachments.some(b=>b.id===a.id)).map(a=>a.id);
   const b=document.getElementById("saveB");b.disabled=true;m.textContent="Saving…";
-  try{await db.collection("plans").doc(id).set(doc);draft=null;location.hash="p-"+id}
+  try{await db.collection("plans").doc(id).set(doc);newUploads.clear();if(gone.length)delFiles(gone,id);draft=null;location.hash="p-"+id}
   catch(e){b.disabled=false;m.textContent=e&&e.code==="unauthorised"?"You've been logged out. Log in again, then save.":e&&e.code==="quota_exceeded"?"That plan is too long to save.":"Couldn't save. Check your connection and try again."}}
 
 let pendingDel=null;const dlg=document.getElementById("dlg");
@@ -337,7 +409,7 @@ function askDel(kind,id){pendingDel={kind,id};const a=kind==="ath";
 document.getElementById("dlgNo").onclick=()=>{dlg.hidden=true;pendingDel=null};
 document.getElementById("dlgYes").onclick=async()=>{const d=pendingDel;dlg.hidden=true;pendingDel=null;if(!d)return;
   try{if(d.kind==="ath"){await db.collection("athletes").doc(d.id).delete();location.hash="academy"}
-    else{const p=plans.find(x=>x.id===d.id);await db.collection("plans").doc(d.id).delete();location.hash=p&&athName(p.athlete)?"a-"+p.athlete:p?p.prog:prog}}catch(e){}};
+    else{const p=plans.find(x=>x.id===d.id);await db.collection("plans").doc(d.id).delete();if(p)delFiles((p.attachments||[]).filter(a=>a.kind==="file").map(a=>a.id),p.id);location.hash=p&&athName(p.athlete)?"a-"+p.athlete:p?p.prog:prog}}catch(e){}};
 
 tabsEl.addEventListener("click",e=>{const t=e.target.closest("[data-s]");if(!t)return;qEl.value="";if(prog!==t.dataset.s)band="All";prog=t.dataset.s;ls.set("nl.prog",prog);
   if(location.hash==="#"+prog)render();else location.hash=prog});
@@ -356,6 +428,13 @@ app.addEventListener("click",e=>{const g=e.target;
   const dl=g.closest("[data-del]");if(dl){askDel("plan",dl.dataset.del);return}
   const du=g.closest("[data-dup]");if(du){e.preventDefault();const p=plans.find(x=>x.id===du.dataset.dup);draft=structuredClone({...p,id:"",title:p.title+" (copy)",equipment:(p.equipment||[]).join("\n")});location.hash="new";if(route().v==="edit")renderEdit();return}
   if(g.id==="addAct"){draft.activities.push(blankAct());renderEdit();return}
+  const ld=g.closest("[data-load]");if(ld){const p=plans.find(x=>x.id===route().id),a=p&&(p.attachments||[]).find(x=>x.id===ld.dataset.load);if(a)loadFile(a);return}
+  const ra=g.closest("[data-rmatt]");if(ra){const a=draft.attachments.splice(+ra.dataset.rmatt,1)[0];if(a&&newUploads.has(a.id)){newUploads.delete(a.id);delFiles([a.id])}paintEditFiles();return}
+  const ru=g.closest("[data-rmup]");if(ru){draft.uploads=draft.uploads.filter(u=>u.key!==ru.dataset.rmup);paintEditFiles();return}
+  if(g.id==="addLnk"){const u=document.getElementById("lnkU").value.trim(),n=document.getElementById("lnkN").value.trim(),fm=document.getElementById("fmsg");
+    const url=/^https?:\/\//i.test(u)?u:(u&&/^[\w-]+\.[\w.-]+/.test(u)?"https://"+u:"");
+    if(!url){fm.textContent="Paste a full link first, e.g. https://youtu.be/…";return}
+    draft.attachments.push({kind:"link",url,name:n||hostOf(url)});paintEditFiles();return}
   const rm=g.closest("[data-rm]");if(rm){draft.activities.splice(+rm.dataset.rm,1);renderEdit();return}
   const up=g.closest("[data-up]");if(up){const i=+up.dataset.up,a=draft.activities;[a[i-1],a[i]]=[a[i],a[i-1]];renderEdit();return}});
 app.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target;
@@ -363,6 +442,7 @@ app.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const 
 app.addEventListener("input",e=>{const t=e.target;if(!draft)return;
   if(t.dataset.k)draft[t.dataset.k]=t.type==="checkbox"?t.checked:t.value;else if(t.dataset.a)draft.activities[+t.dataset.a][t.dataset.f]=t.value});
 app.addEventListener("change",async e=>{const t=e.target;
+  if(t.id==="addFiles"&&t.files.length&&draft){const fl=[...t.files];t.value="";addFiles(fl);return}
   if(draft&&(t.dataset.k==="prog"||t.dataset.k==="band")){draft[t.dataset.k]=t.value;if(t.dataset.k==="band"&&t.value===IND){draft.type="Academy";if(!draft.date)draft.date=today()}renderEdit();return}
   if(t.dataset.eq!=null){const id=route().id,k="nl.eq."+id;let a=ls.get(k,[]);const i=+t.dataset.eq;a=t.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);ls.set(k,a)}});
 app.addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
