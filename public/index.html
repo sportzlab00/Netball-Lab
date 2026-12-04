@@ -127,6 +127,10 @@ main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
 .imp .file input{position:absolute;opacity:0;width:1px;height:1px}
 .imp .st{font-size:14px;color:var(--pink)}.imp .st.err{color:#ff8a80}
 .imp .btn.ghost{color:#fff;border-color:#444}
+.implist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;color:#fff}
+.implist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.implist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.implist .btn{min-height:38px;padding:0 12px;font-size:13px}.implist .btn:disabled{opacity:.35}
 .done{background:light-dark(#ffeaf5,#2a0a1b);border:1px solid var(--pink);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:15px}
 .files{display:grid;gap:10px}
 .fl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -218,7 +222,7 @@ function route(){const h=location.hash.slice(1);
   if(PROGS.some(s=>s[0]===h)){if(prog!==h){band="All"}prog=h;ls.set("nl.prog",h)}
   return{v:"list"}}
 
-function renderTabs(){tabsEl.innerHTML=PROGS.map(([id,n])=>{const c=plans.filter(p=>p.prog===id).length;
+function renderTabs(){requestAnimationFrame(()=>{const t=tabsEl.querySelector("[aria-selected=true]");if(t&&tabsEl.scrollWidth>tabsEl.clientWidth)t.scrollIntoView({block:"nearest",inline:"nearest"})});tabsEl.innerHTML=PROGS.map(([id,n])=>{const c=plans.filter(p=>p.prog===id).length;
   return`<button class="tab" role="tab" data-s="${id}" aria-selected="${id===prog&&!qEl.value}">${esc(n).replace(" Sessions","<span class=\"lg\"> Sessions</span>")}<span class="n">${c}</span></button>`}).join("")}
 
 function matches(p,q){const t=[p.title,p.overview,p.band,p.type,p.focus,athName(p.athlete),p.duration+" min",progName(p.prog),(p.equipment||[]).join(" "),(p.attachments||[]).map(a=>a.name).join(" "),...(p.activities||[]).map(a=>a.name+" "+a.run)].join(" ").toLowerCase();
@@ -310,11 +314,12 @@ function renderEdit(id){if(!canEdit){app.innerHTML=`<div class="empty"><h3>Only 
   const opt=(arr,cur)=>arr.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(l)}</option>`}).join("");
   const F=(k,l,extra="",hint="")=>`<div class="f ${extra}"><label for="f-${k}">${l}</label>${["overview","equipment","safety","wet"].includes(k)?`<textarea id="f-${k}" data-k="${k}">${esc(d[k])}</textarea>`:`<input id="f-${k}" data-k="${k}" value="${esc(d[k])}" ${k==="duration"?'type="number" min="5" step="5" inputmode="numeric"':""}>`}${hint?`<div class="hint">${hint}</div>`:""}</div>`;
   app.innerHTML=`<form class="ed" id="edf" novalidate><h1>${d.id?"Edit plan":"New session plan"}</h1><p class="note">Coaches see changes as soon as you save.</p>
-  ${!d.id?`<section class="imp" aria-labelledby="impT"><h2 id="impT">Read a plan for me</h2><p>Choose a Word file, PDF or photo of your plan, or paste the text. The form below fills itself in. Check it over, then save.</p>
+  ${!d.id?`<section class="imp" aria-labelledby="impT"><h2 id="impT">Read a plan for me</h2><p>Choose a Word file, PDF or photos of your plan, or paste the text. If the plan runs over a few pages, choose all of them together. The form below fills itself in. Check it over, then save.</p>
    <textarea id="impTxt" aria-label="Paste plan text" placeholder="Paste your session plan here…">${esc(impText)}</textarea>
-   <div class="row"><label class="file">${impFile?esc(impFile.name):"Choose Word, PDF or photo"}<input type="file" id="impFile" accept=".docx,.pdf,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+   <div class="row"><label class="file">${impFiles.length?"Change files":"Choose files"}<input type="file" id="impFile" multiple accept=".docx,.pdf,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
    <button type="button" class="btn" id="impGo">Fill in the form</button><span class="st" id="impSt" role="status"></span></div>
-   <label class="chk" style="color:#fff;margin-top:6px"><input type="checkbox" id="impKeep" checked> Also attach the file to the plan</label></section>`:""}
+   <div id="impList">${impListHTML()}</div>
+   <label class="chk" style="color:#fff;margin-top:6px"><input type="checkbox" id="impKeep" checked> Also attach the files to the plan</label></section>`:""}
   ${filled?`<div class="done">Filled in from your plan. Check each section below, fix anything that landed in the wrong spot, then press <b>Save plan</b>.</div>`:""}
   <div class="fs">${F("title","Plan title","full")}
   <div class="f"><label for="f-prog">Program</label><select id="f-prog" data-k="prog">${opt(PROGS,d.prog)}</select></div>
@@ -357,20 +362,25 @@ async function docxText(file){const b=new Uint8Array(await file.arrayBuffer()),v
 function impStatus(t,err){const el=document.getElementById("impSt");if(el){el.textContent=t;el.className="st"+(err?" err":"")}}
 const b64=buf=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(new Blob([buf]))});
 async function shrinkImage(f){const url=URL.createObjectURL(f);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
-  const sc=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
-  c.getContext("2d").drawImage(img,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return b64(await blob.arrayBuffer())}finally{URL.revokeObjectURL(url)}}
-let impFile=null,impBusy=false;
+  const sc=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.8));return b64(await blob.arrayBuffer())}finally{URL.revokeObjectURL(url)}}
+let impFiles=[],impBusy=false;
+function impListHTML(){return impFiles.length?`<ol class="implist">${impFiles.map((f,i)=>`<li><span>${i+1}. ${esc(f.name)}</span><button type="button" class="btn ghost" data-impup="${i}" ${i?"":"disabled"} aria-label="Move ${esc(f.name)} up">↑</button><button type="button" class="btn ghost" data-imprm="${i}">Remove</button></li>`).join("")}</ol><p class="note" style="color:#d6cfd3;margin:4px 0 0">Read in this order. Use ↑ to put page 1 first.</p>`:""}
+function paintImpList(){const el=document.getElementById("impList");if(el)el.innerHTML=impListHTML();const lb=document.querySelector(".imp .file");if(lb)lb.firstChild.textContent=impFiles.length?"Add more files":"Choose files"}
 async function runImport(){if(impBusy)return;const txt=(document.getElementById("impTxt").value||"").trim();impText=txt;
-  const body={prog:draft.prog};const f=impFile;
-  try{if(f){const n=f.name.toLowerCase();
-      if(n.endsWith(".docx"))body.text=await docxText(f);
-      else if(n.endsWith(".pdf")||f.type==="application/pdf"){if(f.size>3*1024*1024){impStatus("That PDF is over 3 MB. Paste its text in instead, or save it as a Word file.",true);return}body.pdf=await b64(await f.arrayBuffer())}
-      else if(f.type.startsWith("image/")){body.image=await shrinkImage(f);body.mediaType="image/jpeg"}
-      else if(n.endsWith(".doc")){impStatus("That's an older .doc file. Open it in Word and save it as .docx, or paste the text in.",true);return}
-      else{impStatus("Choose a Word (.docx), PDF or photo of the plan.",true);return}}
-    else if(txt.length>=20)body.text=txt;
-    else{impStatus("Paste a plan or choose a file first.",true);return}}
-  catch(e){impStatus("Couldn't open that file. Try pasting the text in instead.",true);return}
+  const body={prog:draft.prog,parts:[]},fs=impFiles.slice();
+  if(!fs.length&&txt.length<20){impStatus("Paste a plan or choose a file first.",true);return}
+  impStatus(fs.length?"Opening your files…":"");
+  for(const f of fs){const n=f.name.toLowerCase();
+    try{if(n.endsWith(".docx"))body.parts.push({kind:"text",name:f.name,data:await docxText(f)});
+      else if(n.endsWith(".pdf")||f.type==="application/pdf")body.parts.push({kind:"pdf",name:f.name,data:await b64(await f.arrayBuffer())});
+      else if(f.type.startsWith("image/")||/\.(jpe?g|png|heic|webp)$/.test(n))body.parts.push({kind:"image",name:f.name,data:await shrinkImage(f),mediaType:"image/jpeg"});
+      else if(n.endsWith(".doc")){impStatus(`${f.name} is an older .doc file. Open it in Word and save it as .docx, or paste the text in.`,true);return}
+      else{impStatus(`${f.name} isn't a Word (.docx), PDF or photo.`,true);return}}
+    catch(e){impStatus(`Couldn't open ${f.name}. Try a different file, or paste the text in.`,true);return}}
+  if(txt.length>=20)body.text=txt;
+  const total=body.parts.reduce((s,x)=>s+x.data.length,0)+(body.text||"").length;
+  if(total>4200000){impStatus("Those files are too big to read together (over about 3 MB). Use fewer or smaller files, or photos instead of a big PDF.",true);return}
   impBusy=true;const go=document.getElementById("impGo");go.disabled=true;impStatus("Reading your plan… this can take up to a minute.");
   try{const r=await fetch("/api/read-plan",{method:"POST",headers:{"content-type":"application/json","x-admin-key":adminKey()},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.plan)throw{code:j.error||(r.status===401?"unauthorised":r.status===413?"too_large":"failed")};
@@ -380,8 +390,8 @@ async function runImport(){if(impBusy)return;const txt=(document.getElementById(
       duration:parseInt(p.duration)||draft.duration,group:str(p.group),overview:str(p.overview),equipment:arr(p.equipment).join("\n"),safety:arr(p.safety).join("\n"),wet:str(p.wet),
       activities:(Array.isArray(p.activities)&&p.activities.length?p.activities:[blankAct()]).map(a=>({phase:PHASES.includes(a.phase)?a.phase:"Skill drill",name:str(a.name),mins:parseInt(a.mins)||0,setup:str(a.setup),run:str(a.run),points:arr(a.points).join("\n"),easier:str(a.easier),harder:str(a.harder)}))};
     if(pg==="academy"&&draft.band===IND&&!draft.date)draft.date=today();
-    const keep=f&&document.getElementById("impKeep")?.checked;filled=true;impBusy=false;impFile=null;renderEdit();
-    if(keep)addFiles([f]);
+    const keep=fs.length&&document.getElementById("impKeep")?.checked;filled=true;impBusy=false;impFiles=[];renderEdit();
+    if(keep)addFiles(fs);
     document.querySelector(".done")?.scrollIntoView({behavior:"smooth",block:"start"})}
   catch(e){impBusy=false;go.disabled=false;const c=e&&e.code;
     impStatus(c==="ai_unavailable"?"Auto-fill isn't switched on for this Netlify account yet. You can still type the plan in below.":c==="unauthorised"?"You've been logged out. Log in again, then try.":c==="timeout"?"That took too long. Try a shorter plan, or one session at a time.":c==="busy"?"Too many requests right now. Try again in a minute.":c==="too_large"?"That file is too big. Paste the text in instead.":c==="unreadable"?"Couldn't make sense of that plan. Check it's a session plan and try again.":"Couldn't read that plan. Try again, or paste the text in.",true)}}
@@ -433,7 +443,7 @@ async function addFiles(list){for(const f of list){const u={key:Math.random().to
     catch(e){u.err=e.code==="unauthorised"?"You've been logged out. Log in again.":"Upload failed. Check your connection and try again."}
     paintEditFiles()}}
 
-function render(){const r=route();renderTabs();if(r.v!=="edit"){if(newUploads.size){delFiles([...newUploads]);newUploads.clear()}draft=null;impText="";filled=false;impFile=null}
+function render(){const r=route();renderTabs();if(r.v!=="edit"){if(newUploads.size){delFiles([...newUploads]);newUploads.clear()}draft=null;impText="";filled=false;impFiles=[]}
   if(r.v!=="athlete")editAth=false;
   if(r.v==="plan")renderPlan(r.id);else if(r.v==="edit")renderEdit(r.id);else if(r.v==="athlete")renderAthlete(r.id);else renderList()}
 
@@ -486,6 +496,8 @@ app.addEventListener("click",e=>{const g=e.target;
   const ra=g.closest("[data-rmatt]");if(ra){const a=draft.attachments.splice(+ra.dataset.rmatt,1)[0];if(a&&newUploads.has(a.id)){newUploads.delete(a.id);delFiles([a.id])}paintEditFiles();return}
   const ru=g.closest("[data-rmup]");if(ru){draft.uploads=draft.uploads.filter(u=>u.key!==ru.dataset.rmup);paintEditFiles();return}
   if(g.id==="impGo"){runImport();return}
+  const iu=g.closest("[data-impup]");if(iu){const i=+iu.dataset.impup;[impFiles[i-1],impFiles[i]]=[impFiles[i],impFiles[i-1]];paintImpList();return}
+  const ir=g.closest("[data-imprm]");if(ir){impFiles.splice(+ir.dataset.imprm,1);paintImpList();impStatus(impFiles.length?`${impFiles.length} file${impFiles.length===1?"":"s"} ready.`:"");return}
   if(g.id==="addLnk"){const u=document.getElementById("lnkU").value.trim(),n=document.getElementById("lnkN").value.trim(),fm=document.getElementById("fmsg");
     const url=/^https?:\/\//i.test(u)?u:(u&&/^[\w-]+\.[\w.-]+/.test(u)?"https://"+u:"");
     if(!url){fm.textContent="Paste a full link first, e.g. https://youtu.be/…";return}
@@ -497,7 +509,8 @@ app.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const 
 app.addEventListener("input",e=>{const t=e.target;if(t.id==="impTxt"){impText=t.value;return}if(!draft)return;
   if(t.dataset.k)draft[t.dataset.k]=t.type==="checkbox"?t.checked:t.value;else if(t.dataset.a)draft.activities[+t.dataset.a][t.dataset.f]=t.value});
 app.addEventListener("change",async e=>{const t=e.target;
-  if(t.id==="impFile"&&t.files[0]){impFile=t.files[0];t.closest(".file").firstChild.textContent=impFile.name;impStatus("Got it. Press “Fill in the form”.");return}
+  if(t.id==="impFile"&&t.files.length){const add=[...t.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));t.value="";impFiles=impFiles.concat(add).slice(0,6);paintImpList();
+    impStatus(impFiles.length>=6?"That's the most (6 files). Press “Fill in the form”.":`${impFiles.length} file${impFiles.length===1?"":"s"} ready. Press “Fill in the form”.`);return}
   if(t.id==="addFiles"&&t.files.length&&draft){const fl=[...t.files];t.value="";addFiles(fl);return}
   if(draft&&(t.dataset.k==="prog"||t.dataset.k==="band")){draft[t.dataset.k]=t.value;if(t.dataset.k==="band"&&t.value===IND){draft.type="Academy";if(!draft.date)draft.date=today()}renderEdit();return}
   if(t.dataset.eq!=null){const id=route().id,k="nl.eq."+id;let a=ls.get(k,[]);const i=+t.dataset.eq;a=t.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);ls.set(k,a)}});
