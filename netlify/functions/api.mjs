@@ -24,11 +24,20 @@ async function readPlan(req) {
   if (!b || typeof b !== "object") return json({ error: "bad_request" }, 400);
   const prog = BANDS[b.prog] ? b.prog : "junior";
   const content = [];
-  if (b.pdf) content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: String(b.pdf) } });
-  if (b.image) content.push({ type: "image", source: { type: "base64", media_type: /^image\/(jpeg|png|gif|webp)$/.test(b.mediaType) ? b.mediaType : "image/jpeg", data: String(b.image) } });
+  // A plan can come as several files (e.g. two photos, or page 1 and page 2), in order.
+  const parts = Array.isArray(b.parts) ? b.parts.slice(0, 8) : [];
+  if (b.pdf) parts.push({ kind: "pdf", data: b.pdf });
+  if (b.image) parts.push({ kind: "image", data: b.image, mediaType: b.mediaType });
+  parts.forEach((pt, i) => {
+    if (!pt || !pt.data) return;
+    if (parts.length > 1) content.push({ type: "text", text: `File ${i + 1}${pt.name ? ` (${String(pt.name).slice(0, 80)})` : ""}:` });
+    if (pt.kind === "pdf") content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: String(pt.data) } });
+    else if (pt.kind === "image") content.push({ type: "image", source: { type: "base64", media_type: /^image\/(jpeg|png|gif|webp)$/.test(pt.mediaType) ? pt.mediaType : "image/jpeg", data: String(pt.data) } });
+    else if (pt.kind === "text") content.push({ type: "text", text: `"""\n${String(pt.data).slice(0, 60000)}\n"""` });
+  });
   const text = String(b.text || "").slice(0, 60000);
   if (!content.length && text.trim().length < 20) return json({ error: "empty" }, 400);
-  content.push({ type: "text", text: planPrompt(prog) + (text.trim() ? `\n\nPLAN:\n"""\n${text}\n"""` : "\n\nThe plan is in the attached file.") });
+  content.push({ type: "text", text: planPrompt(prog) + (parts.length > 1 ? "\n\nThe plan is split across the attached files or pages, in order. Combine them into ONE plan; don't repeat anything that appears on more than one page." : "") + (text.trim() ? `\n\nPLAN TEXT:\n"""\n${text}\n"""` : (parts.length > 1 ? "" : "\n\nThe plan is in the attached file.")) });
   try {
     const client = new Anthropic();
     const msg = await client.messages.create(
